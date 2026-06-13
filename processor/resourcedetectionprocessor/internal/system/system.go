@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"sort"
 	"strings"
 
 	"github.com/shirou/gopsutil/v4/cpu"
@@ -33,7 +34,10 @@ var hostnameSourcesMap = map[string]func(*Detector) (string, error){
 	"lookup": reverseLookupHost,
 }
 
-var _ internal.Detector = (*Detector)(nil)
+var (
+	_ internal.Detector       = (*Detector)(nil)
+	_ internal.EntityDetector = (*Detector)(nil)
+)
 
 // Detector is a system metadata detector
 type Detector struct {
@@ -178,6 +182,38 @@ func (d *Detector) Detect(ctx context.Context) (resource pcommon.Resource, schem
 	}
 
 	return pcommon.NewResource(), "", errors.New("all hostname sources failed to get hostname")
+}
+
+// EntityRefs implements internal.EntityDetector. The detector contributes a
+// single "host" entity. The entity is identified by host.id, which is globally
+// unique, so no ID context candidates are declared. When host.id is disabled
+// or unavailable, host.name is used as a fallback identity; it is only locally
+// unique, but the system detector has no knowledge of any context entity that
+// scopes it, so the context candidates are left empty and the entity carries a
+// local identity only (per the spec, another component with broader topology
+// knowledge may complete it downstream).
+func (d *Detector) EntityRefs(res pcommon.Resource) []internal.EntityRef {
+	attrs := res.Attributes()
+	idKey := string(conventions.HostIDKey)
+	if _, ok := attrs.Get(idKey); !ok {
+		idKey = string(conventions.HostNameKey)
+		if _, ok = attrs.Get(idKey); !ok {
+			return nil
+		}
+	}
+	var descKeys []string
+	for k := range attrs.All() {
+		if k != idKey {
+			descKeys = append(descKeys, k)
+		}
+	}
+	sort.Strings(descKeys)
+	return []internal.EntityRef{{
+		SchemaURL:       conventions.SchemaURL,
+		Type:            internal.EntityTypeHost,
+		IDKeys:          []string{idKey},
+		DescriptionKeys: descKeys,
+	}}
 }
 
 // getHostname returns OS hostname

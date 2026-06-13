@@ -24,7 +24,10 @@ const (
 	TypeStrAlias = "k8snode" // Deprecated: use TypeStr
 )
 
-var _ internal.Detector = (*detector)(nil)
+var (
+	_ internal.Detector       = (*detector)(nil)
+	_ internal.EntityDetector = (*detector)(nil)
+)
 
 type detector struct {
 	provider k8snode.Provider
@@ -90,4 +93,53 @@ func (d *detector) Detect(ctx context.Context) (resource pcommon.Resource, schem
 	}
 
 	return d.rb.Emit(), conventions.SchemaURL, nil
+}
+
+// EntityRefs implements internal.EntityDetector.
+//
+// The k8s.node entity demonstrates an identity whose scope depends on what was
+// detected: k8s.node.uid is a Kubernetes-issued UUID and globally unique, so
+// when present it identifies the node with no ID context. When only
+// k8s.node.name is available, the identity is unique only within a cluster, so
+// the entity declares k8s.cluster as its ID context candidate. The k8s.cluster
+// entity itself may be contributed by this detector (k8s.cluster.uid) or by an
+// entirely different one (e.g. the gcp or eks detector); which one ends up on
+// the resource is irrelevant here — the candidate is resolved against the
+// final merged entity set.
+func (d *detector) EntityRefs(res pcommon.Resource) []internal.EntityRef {
+	attrs := res.Attributes()
+	var refs []internal.EntityRef
+
+	nodeRef := internal.EntityRef{
+		SchemaURL: conventions.SchemaURL,
+		Type:      internal.EntityTypeK8sNode,
+	}
+	switch {
+	case hasKey(attrs, string(conventions.K8SNodeUIDKey)):
+		nodeRef.IDKeys = []string{string(conventions.K8SNodeUIDKey)}
+		if hasKey(attrs, string(conventions.K8SNodeNameKey)) {
+			nodeRef.DescriptionKeys = []string{string(conventions.K8SNodeNameKey)}
+		}
+	case hasKey(attrs, string(conventions.K8SNodeNameKey)):
+		nodeRef.IDKeys = []string{string(conventions.K8SNodeNameKey)}
+		nodeRef.IDContextTypeCandidates = []string{internal.EntityTypeK8sCluster}
+	}
+	if len(nodeRef.IDKeys) > 0 {
+		refs = append(refs, nodeRef)
+	}
+
+	if hasKey(attrs, string(conventions.K8SClusterUIDKey)) {
+		refs = append(refs, internal.EntityRef{
+			SchemaURL: conventions.SchemaURL,
+			Type:      internal.EntityTypeK8sCluster,
+			IDKeys:    []string{string(conventions.K8SClusterUIDKey)},
+		})
+	}
+
+	return refs
+}
+
+func hasKey(attrs pcommon.Map, key string) bool {
+	_, ok := attrs.Get(key)
+	return ok
 }
