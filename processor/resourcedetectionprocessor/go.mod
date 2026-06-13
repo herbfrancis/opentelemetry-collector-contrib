@@ -40,6 +40,7 @@ require (
 	go.opentelemetry.io/collector/consumer/xconsumer v0.154.1-0.20260611154946-8ae0933981eb
 	go.opentelemetry.io/collector/pdata v1.60.1-0.20260611154946-8ae0933981eb
 	go.opentelemetry.io/collector/pdata/pprofile v0.154.1-0.20260611154946-8ae0933981eb
+	go.opentelemetry.io/collector/pdata/xpdata v0.154.1-0.20260611154946-8ae0933981eb
 	go.opentelemetry.io/collector/processor v1.60.1-0.20260611154946-8ae0933981eb
 	go.opentelemetry.io/collector/processor/processorhelper v0.154.1-0.20260611154946-8ae0933981eb
 	go.opentelemetry.io/collector/processor/processorhelper/xprocessorhelper v0.154.1-0.20260611154946-8ae0933981eb
@@ -176,7 +177,6 @@ require (
 	go.opentelemetry.io/collector/internal/sharedcomponent v0.154.1-0.20260611154946-8ae0933981eb // indirect
 	go.opentelemetry.io/collector/internal/telemetry v0.154.1-0.20260611154946-8ae0933981eb // indirect
 	go.opentelemetry.io/collector/pdata/testdata v0.154.1-0.20260611154946-8ae0933981eb // indirect
-	go.opentelemetry.io/collector/pdata/xpdata v0.154.1-0.20260611154946-8ae0933981eb // indirect
 	go.opentelemetry.io/collector/pipeline v1.60.1-0.20260611154946-8ae0933981eb // indirect
 	go.opentelemetry.io/collector/pipeline/xpipeline v0.154.1-0.20260611154946-8ae0933981eb // indirect
 	go.opentelemetry.io/collector/receiver v1.60.1-0.20260611154946-8ae0933981eb // indirect
@@ -241,3 +241,87 @@ replace github.com/open-telemetry/opentelemetry-collector-contrib/pkg/pdatatest 
 replace github.com/open-telemetry/opentelemetry-collector-contrib/pkg/pdatautil => ../../pkg/pdatautil
 
 replace github.com/open-telemetry/opentelemetry-collector-contrib/pkg/xk8stest => ../../pkg/xk8stest
+
+replace go.opentelemetry.io/collector/component => /home/dev/otel/opentelemetry-collector/component
+
+replace go.opentelemetry.io/collector/component/componenttest => /home/dev/otel/opentelemetry-collector/component/componenttest
+
+replace go.opentelemetry.io/collector/config/confighttp => /home/dev/otel/opentelemetry-collector/config/confighttp
+
+replace go.opentelemetry.io/collector/config/configopaque => /home/dev/otel/opentelemetry-collector/config/configopaque
+
+replace go.opentelemetry.io/collector/config/configoptional => /home/dev/otel/opentelemetry-collector/config/configoptional
+
+replace go.opentelemetry.io/collector/config/configtls => /home/dev/otel/opentelemetry-collector/config/configtls
+
+replace go.opentelemetry.io/collector/confmap => /home/dev/otel/opentelemetry-collector/confmap
+
+replace go.opentelemetry.io/collector/confmap/xconfmap => /home/dev/otel/opentelemetry-collector/confmap/xconfmap
+
+replace go.opentelemetry.io/collector/consumer => /home/dev/otel/opentelemetry-collector/consumer
+
+replace go.opentelemetry.io/collector/consumer/consumertest => /home/dev/otel/opentelemetry-collector/consumer/consumertest
+
+replace go.opentelemetry.io/collector/consumer/xconsumer => /home/dev/otel/opentelemetry-collector/consumer/xconsumer
+
+replace go.opentelemetry.io/collector/pdata => /home/dev/otel/opentelemetry-collector/pdata
+
+replace go.opentelemetry.io/collector/pdata/pprofile => /home/dev/otel/opentelemetry-collector/pdata/pprofile
+
+replace go.opentelemetry.io/collector/processor => /home/dev/otel/opentelemetry-collector/processor
+
+replace go.opentelemetry.io/collector/processor/processorhelper => /home/dev/otel/opentelemetry-collector/processor/processorhelper
+
+replace go.opentelemetry.io/collector/processor/processorhelper/xprocessorhelper => /home/dev/otel/opentelemetry-collector/processor/processorhelper/xprocessorhelper
+
+replace go.opentelemetry.io/collector/processor/processortest => /home/dev/otel/opentelemetry-collector/processor/processortest
+
+replace go.opentelemetry.io/collector/processor/xprocessor => /home/dev/otel/opentelemetry-collector/processor/xprocessor
+
+replace go.opentelemetry.io/collector/receiver/otlpreceiver => /home/dev/otel/opentelemetry-collector/receiver/otlpreceiver
+
+replace go.opentelemetry.io/collector/receiver/receivertest => /home/dev/otel/opentelemetry-collector/receiver/receivertest
+
+replace go.opentelemetry.io/collector => /home/dev/otel/opentelemetry-collector
+
+replace go.opentelemetry.io/collector/client => /home/dev/otel/opentelemetry-collector/client
+
+replace go.opentelemetry.io/collector/component/componentstatus => /home/dev/otel/opentelemetry-collector/component/componentstatus
+
+replace go.opentelemetry.io/collector/config/configauth => /home/dev/otel/opentelemetry-collector/config/configauth
+
+replace go.opentelemetry.io/collector/config/configcompression => /home/dev/otel/opentelemetry-collector/config/configcompression
+
+replace go.opentelemetry.io/collector/config/configgrpc => /home/dev/otel/opentelemetry-collector/config/configgrpc
+
+replace go.opentelemetry.io/collector/config/configmiddleware => /home/dev/otel/opentelemetry-collector/config/configmiddleware
+
+replace go.opentelemetry.io/collector/config/confignet => /home/dev/otel/opentelemetry-collector/config/confignet
+
+replace go.opentelemetry.io/collector/consumer/consumererror => /home/dev/otel/opentelemetry-collector/consumer/consumererror
+
+replace go.opentelemetry.io/collector/extension/extensionauth => /home/dev/otel/opentelemetry-collector/extension/extensionauth
+
+replace go.opentelemetry.io/collector/extension/extensionmiddleware => /home/dev/otel/opentelemetry-collector/extension/extensionmiddleware
+
+replace go.opentelemetry.io/collector/featuregate => /home/dev/otel/opentelemetry-collector/featuregate
+
+replace go.opentelemetry.io/collector/internal/componentalias => /home/dev/otel/opentelemetry-collector/internal/componentalias
+
+replace go.opentelemetry.io/collector/internal/sharedcomponent => /home/dev/otel/opentelemetry-collector/internal/sharedcomponent
+
+replace go.opentelemetry.io/collector/internal/telemetry => /home/dev/otel/opentelemetry-collector/internal/telemetry
+
+replace go.opentelemetry.io/collector/pdata/testdata => /home/dev/otel/opentelemetry-collector/pdata/testdata
+
+replace go.opentelemetry.io/collector/pdata/xpdata => /home/dev/otel/opentelemetry-collector/pdata/xpdata
+
+replace go.opentelemetry.io/collector/pipeline => /home/dev/otel/opentelemetry-collector/pipeline
+
+replace go.opentelemetry.io/collector/pipeline/xpipeline => /home/dev/otel/opentelemetry-collector/pipeline/xpipeline
+
+replace go.opentelemetry.io/collector/receiver => /home/dev/otel/opentelemetry-collector/receiver
+
+replace go.opentelemetry.io/collector/receiver/receiverhelper => /home/dev/otel/opentelemetry-collector/receiver/receiverhelper
+
+replace go.opentelemetry.io/collector/receiver/xreceiver => /home/dev/otel/opentelemetry-collector/receiver/xreceiver

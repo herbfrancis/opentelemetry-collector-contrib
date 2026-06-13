@@ -195,7 +195,11 @@ func (p *ResourceProvider) detectResource(ctx context.Context) (pcommon.Resource
 		}(detector, ch)
 	}
 
-	for _, ch := range resultsChan {
+	// Entity refs are collected in the configured detector order so that the
+	// same precedence rule that applies to attributes applies to entity
+	// declarations of the same type.
+	var entityRefs []EntityRef
+	for i, ch := range resultsChan {
 		result := <-ch
 		if result.err != nil {
 			joinedErr = errors.Join(joinedErr, result.err)
@@ -204,7 +208,16 @@ func (p *ResourceProvider) detectResource(ctx context.Context) (pcommon.Resource
 		successes++
 		mergedSchemaURL = MergeSchemaURL(mergedSchemaURL, result.schemaURL)
 		MergeResource(res, result.resource, false)
+		if ed, ok := p.detectors[i].(EntityDetector); ok {
+			entityRefs = append(entityRefs, ed.EntityRefs(result.resource)...)
+		}
 	}
+
+	// The ID context type of each detected entity can only be resolved here,
+	// after all detectors have contributed: it refers to another entity that
+	// must be present on the same resource, typically produced by a different
+	// detector.
+	attachEntityRefs(res, resolveEntityRefs(entityRefs, p.logger), p.logger)
 
 	p.logger.Info("detected resource information", zap.Any("resource", res.Attributes().AsRaw()))
 

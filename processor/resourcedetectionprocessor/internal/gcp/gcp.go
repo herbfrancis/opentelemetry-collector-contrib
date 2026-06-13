@@ -52,6 +52,11 @@ func NewDetector(set processor.Settings, dcfg internal.DetectorConfig) (internal
 	}, nil
 }
 
+var (
+	_ internal.Detector       = (*detector)(nil)
+	_ internal.EntityDetector = (*detector)(nil)
+)
+
 type detector struct {
 	logger           *zap.Logger
 	detector         gcpDetector
@@ -187,6 +192,49 @@ func (d *detector) Detect(ctx context.Context) (resource pcommon.Resource, schem
 		// We don't support this platform yet, so just return with what we have
 	}
 	return d.rb.Emit(), conventions.SchemaURL, errs
+}
+
+// EntityRefs implements internal.EntityDetector.
+//
+// The detector contributes a cloud.account entity whenever the GCP project is
+// known. Its identity is (cloud.provider, cloud.account.id), which is globally
+// unique, so no ID context candidates are declared.
+//
+// On GKE it also contributes a k8s.cluster entity identified by
+// k8s.cluster.name, which is unique only within the project, so cloud.account
+// is declared as its ID context candidate. Note that the k8s_api detector may
+// declare the same k8s.cluster entity with a globally unique identity
+// (k8s.cluster.uid); when both detectors run, the configured detector order
+// decides which identity wins, mirroring the precedence rule for resource
+// attributes.
+func (d *detector) EntityRefs(res pcommon.Resource) []internal.EntityRef {
+	attrs := res.Attributes()
+	var refs []internal.EntityRef
+
+	if _, ok := attrs.Get(string(conventions.CloudAccountIDKey)); ok {
+		ref := internal.EntityRef{
+			SchemaURL: conventions.SchemaURL,
+			Type:      internal.EntityTypeCloudAccount,
+			IDKeys:    []string{string(conventions.CloudProviderKey), string(conventions.CloudAccountIDKey)},
+		}
+		for _, k := range []string{string(conventions.CloudPlatformKey), string(conventions.CloudRegionKey)} {
+			if _, ok := attrs.Get(k); ok {
+				ref.DescriptionKeys = append(ref.DescriptionKeys, k)
+			}
+		}
+		refs = append(refs, ref)
+	}
+
+	if _, ok := attrs.Get(string(conventions.K8SClusterNameKey)); ok {
+		refs = append(refs, internal.EntityRef{
+			SchemaURL:               conventions.SchemaURL,
+			Type:                    internal.EntityTypeK8sCluster,
+			IDKeys:                  []string{string(conventions.K8SClusterNameKey)},
+			IDContextTypeCandidates: []string{internal.EntityTypeCloudAccount},
+		})
+	}
+
+	return refs
 }
 
 type instancesAPI interface {

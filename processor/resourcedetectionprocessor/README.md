@@ -1038,3 +1038,26 @@ Note that if multiple detectors are inserting the same attribute name, the first
 
 The full list of settings exposed for this extension are documented in [config.go](./config.go)
 with detailed sample configurations in [testdata/config.yaml](./testdata/config.yaml).
+
+## Entities (experimental)
+
+Detectors that know which entities their resource attributes describe also
+attach entity refs to the detected resource, including the entity's
+[ID context type](https://github.com/open-telemetry/opentelemetry-specification/pull/5067):
+for an entity whose ID is unique only within another entity (e.g. a `k8s.node`
+identified by `k8s.node.name` is unique only within a `k8s.cluster`), the ref
+records the type of that context entity.
+
+A detector cannot set the context type directly because the context entity is
+usually produced by a *different* detector — whether it is present depends on
+the user's `detectors` configuration and on what each detector finds at
+runtime. Instead, a detector declares an ordered list of *candidate* context
+types, and the processor resolves them after all detectors have run: the first
+candidate with a matching entity in the merged result becomes the
+`id_context_type`. Resolution depends only on the final set of detected
+entities, so the outcome does not change when the `detectors` list is
+reordered. The configured order remains significant in exactly one case,
+mirroring the attribute precedence rule: when two detectors declare an entity
+of the same type, the identity declared by the earlier detector wins.
+
+Currently the `system`, `gcp`, and `k8s_api` detectors declare entities.
